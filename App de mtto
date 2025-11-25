@@ -1,0 +1,99 @@
+LOGICA DE GUARDADO DE REPORTES MULTIPLES (FUNCIONAL)
+With(
+ { _c: Value(IsBlank(DropdownCanvas8.Selected.Título)) 
+     + Value(IsBlank(DropdownCanvas9.Selected.Título)) 
+     + Value(IsBlank(DropdownCanvas7_1.Selected.Título)) },
+
+ If(
+   _c = 0,
+   Notify("Selecciona un equipo", NotificationType.Error);
+
+   _c > 1,
+   Notify("Selecciona solo un equipo", NotificationType.Error);
+
+   /* _c = 1 -> continuar */
+   Set(
+     varEquipo,
+     Coalesce(
+       DropdownCanvas8.Selected.Título,
+       DropdownCanvas9.Selected.Título,
+       DropdownCanvas7_1.Selected.Título
+     )
+   );
+
+   Set(
+     varFolioEquipo,
+     "RP-" & Text(varEquipo, "00") & "-" & Text(Now(), "ddmmyy")
+   );
+
+   If(
+     IsBlank(DropdownCanvas10.Selected) || IsBlank(DropdownCanvas7.Selected),
+     Notify("Selecciona operador y usuario", NotificationType.Error);
+
+     true,
+     /* OK -> Patch múltiple */
+     ForAll(
+       Sequence(varNoReportes),
+       Patch(
+         'Reportes MTTO',
+         Defaults('Reportes MTTO'),
+         {
+           Título: Switch(
+             Value,
+             1, Concatenate(varFolioEquipo;"-";(varNoReportes - (varNoReportes - 1))),
+             2, Concatenate(varFolioEquipo;"-";(varNoReportes - (varNoReportes - 2))),
+             3, Concatenate(varFolioEquipo;"-";(varNoReportes - (varNoReportes - 3))),
+             4, Concatenate(varFolioEquipo;"-";(varNoReportes - (varNoReportes - 4))),
+             5, Concatenate(varFolioEquipo;"-";(varNoReportes - (varNoReportes - 5))),
+             6, Concatenate(varFolioEquipo;"-";(varNoReportes - (varNoReportes - 6))),
+             7, Concatenate(varFolioEquipo;"-";(varNoReportes - (varNoReportes - 7))),
+             8, Concatenate(varFolioEquipo;"-";(varNoReportes - (varNoReportes - 8))),
+             9, Concatenate(varFolioEquipo;"-";(varNoReportes - (varNoReportes - 9))),
+             10,Concatenate(varFolioEquipo;"-";varNoReportes)
+           ),
+           Equipo: varEquipo,
+           Operador: DropdownCanvas10.Selected.Título,
+           Usuario: DropdownCanvas7.Selected.Título,
+           Urgencia: varUrgencia,
+           Estatus: {Value: "Abierto"},
+           Descripción: Switch(
+             Value,
+             1, Text(TextInputCanvas2.Value),
+             2, Text(TextInputCanvas2_3.Value),
+             3, Text(TextInputCanvas2_4.Value),
+             4, Text(TextInputCanvas2_5.Value),
+             5, Text(TextInputCanvas2_6.Value),
+             6, Text(TextInputCanvas2_7.Value),
+             7, Text(TextInputCanvas2_8.Value),
+             8, Text(TextInputCanvas2_9.Value),
+             9, Text(TextInputCanvas2_10.Value),
+             10, Text(TextInputCanvas2_11.Value)
+           )
+         }
+       )
+     );
+
+     Notify("Checklist guardado. Folio generado: " & Text(varFolioEquipo, "00"), NotificationType.Success);
+
+     // Limpieza 
+Reset(DropdownCanvas8);
+Reset(DropdownCanvas9);
+Reset(DropdownCanvas7_1);
+Reset(DropdownCanvas10);
+Reset(DropdownCanvas7);
+Reset(TextInputCanvas2);
+Reset(TextInputCanvas2_3);
+Reset(TextInputCanvas2_4);
+Reset(TextInputCanvas2_5);
+Reset(TextInputCanvas2_6);
+Reset(TextInputCanvas2_7);
+Reset(TextInputCanvas2_8);
+Reset(TextInputCanvas2_9);
+Reset(TextInputCanvas2_10);
+Reset(TextInputCanvas2_11);
+Set(varUrgencia, Blank());
+Set(varEquipo, Blank());
+Set(varNoReportes, 0)
+   )
+ )
+);
